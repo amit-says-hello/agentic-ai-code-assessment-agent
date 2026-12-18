@@ -22,8 +22,8 @@ This rulebook defines the **Top 10 Assessment Criteria** used by judges and the 
 - **Common Gaps:** Hard-coded single LLM call behind a chat box; "agent" label used only in slides/UI without corresponding agentic control flow in code.
 
 ### 2. Multi-Agent Orchestration & Role Specialization
-- **Intent:** Assess whether complex workflows are decomposed into well-defined agent roles (e.g., planner, retriever, domain specialist, verifier, cross-tower coordinator) with clear delegation or handoff patterns.
-- **Strong Evidence:** Distinct agent modules/classes with separate system prompts, tools, and responsibilities; supervisor/router or event-driven coordination across agents; cross-tower agent collaboration (e.g., Revenue Management + Digital + Operations).
+- **Intent:** Assess whether complex workflows are decomposed into well-defined agent roles (e.g., planner, retriever, domain specialist, verifier, cross-domain coordinator) with clear delegation or handoff patterns.
+- **Strong Evidence:** Distinct agent modules/classes with separate system prompts, tools, and responsibilities; supervisor/router or event-driven coordination across agents; cross-domain agent collaboration (e.g., Customer Support, Inventory Management, Pricing, etc).
 - **Common Gaps:** Monolithic single prompt attempting every role; multiple agents described in architecture diagrams that do not actually exist in the codebase.
 
 ### 3. Structured Tool Use & Function Calling
