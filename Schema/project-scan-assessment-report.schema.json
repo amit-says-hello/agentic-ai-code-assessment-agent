@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-assessment-agent.local/schemas/project-scan-assessment-report.schema.json",
+  "title": "ProjectScanAssessmentReportRun",
+  "description": "MongoDB document schema for collection ProjectScanAssessmentReportCol. Each assessment run is stored as one document whose 'assessments' array contains one item per project scan & assessment.",
+  "type": "object",
+  "required": [
+    "run_id",
+    "run_started_at",
+    "status",
+    "config_snapshot",
+    "assessments"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "description": "Unique identifier for this assessment run (e.g., run-YYYY-MM-DDTHH-MM-SSZ)."
+    },
+    "run_started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp when the assessment run started."
+    },
+    "run_completed_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp when the assessment run completed."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["initialized", "pilot_batch_completed", "in_progress", "completed", "aborted"]
+    },
+    "config_snapshot": {
+      "type": "object",
+      "required": ["top_evidences_per_category", "top_gaps_per_category", "pilot_batch_size"],
+      "properties": {
+        "top_evidences_per_category": { "type": "integer", "minimum": 1 },
+        "top_gaps_per_category": { "type": "integer", "minimum": 1 },
+        "pilot_batch_size": { "type": "integer", "minimum": 1 },
+        "excel_report_file": { "type": "string" }
+      }
+    },
+    "summary_counts": {
+      "type": "object",
+      "properties": {
+        "projects_registered": { "type": "integer", "minimum": 0 },
+        "projects_submitted": { "type": "integer", "minimum": 0 },
+        "projects_not_submitted": { "type": "integer", "minimum": 0 },
+        "total_assessed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "assessments": {
+      "type": "array",
+      "description": "Array list of project scan assessment items persisted incrementally during the run.",
+      "items": {
+        "type": "object",
+        "required": [
+          "project_id",
+          "project_name_repo",
+          "project_owner",
+          "project_owner_email",
+          "project_top_level_summary",
+          "submission_status",
+          "category_assessments",
+          "evidences_found",
+          "gaps_missing_aspects",
+          "assessed_at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "type": ["string", "integer"],
+            "description": "Project ID from Column A of the Project Assessment tab."
+          },
+          "project_name_repo": {
+            "type": "string",
+            "description": "Project Name/Repo from Column B of the Project Assessment tab."
+          },
+          "project_owner": {
+            "type": ["string", "null"],
+            "description": "Project Name/Repo Owner from Column C of the Project Assessment tab."
+          },
+          "project_owner_email": {
+            "type": ["string", "null"],
+            "description": "Project Name/Repo Owner Email Id from Column D of the Project Assessment tab."
+          },
+          "excel_row_index": {
+            "type": "integer",
+            "minimum": 3
+          },
+          "project_top_level_summary": {
+            "type": "string"
+          },
+          "submission_status": {
+            "type": "string",
+            "enum": ["Submitted", "Not Submitted"]
+          },
+          "category_assessments": {
+            "type": "object",
+            "required": ["best_agentic_ai", "engineering_excellence", "responsible_ai", "secured_ai"],
+            "properties": {
+              "best_agentic_ai": { "$ref": "#/$defs/categoryAssessment" },
+              "engineering_excellence": { "$ref": "#/$defs/categoryAssessment" },
+              "responsible_ai": { "$ref": "#/$defs/categoryAssessment" },
+              "secured_ai": { "$ref": "#/$defs/categoryAssessment" }
+            }
+          },
+          "evidences_found": {
+            "type": "object",
+            "required": ["best_agentic_ai", "engineering_excellence", "responsible_ai", "secured_ai"],
+            "properties": {
+              "best_agentic_ai": { "type": "array", "items": { "$ref": "#/$defs/evidenceItem" } },
+              "engineering_excellence": { "type": "array", "items": { "$ref": "#/$defs/evidenceItem" } },
+              "responsible_ai": { "type": "array", "items": { "$ref": "#/$defs/evidenceItem" } },
+              "secured_ai": { "type": "array", "items": { "$ref": "#/$defs/evidenceItem" } }
+            }
+          },
+          "gaps_missing_aspects": {
+            "type": "object",
+            "required": ["best_agentic_ai", "engineering_excellence", "responsible_ai", "secured_ai"],
+            "properties": {
+              "best_agentic_ai": { "type": "array", "items": { "$ref": "#/$defs/gapItem" } },
+              "engineering_excellence": { "type": "array", "items": { "$ref": "#/$defs/gapItem" } },
+              "responsible_ai": { "type": "array", "items": { "$ref": "#/$defs/gapItem" } },
+              "secured_ai": { "type": "array", "items": { "$ref": "#/$defs/gapItem" } }
+            }
+          },
+          "assessed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "categoryAssessment": {
+      "type": "object",
+      "required": ["maturity", "summary"],
+      "properties": {
+        "maturity": {
+          "type": "string",
+          "enum": ["Strong", "Moderate", "Emerging", "Not Evidenced", "N/A"]
+        },
+        "summary": { "type": "string" }
+      }
+    },
+    "evidenceItem": {
+      "type": "object",
+      "required": ["criterion", "description", "file_path"],
+      "properties": {
+        "criterion": { "type": "string" },
+        "description": { "type": "string" },
+        "file_path": { "type": "string" }
+      }
+    },
+    "gapItem": {
+      "type": "object",
+      "required": ["criterion", "description"],
+      "properties": {
+        "criterion": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    }
+  }
+}

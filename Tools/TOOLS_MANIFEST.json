@@ -1,0 +1,37 @@
+{
+  "manifest_version": "1.0.0",
+  "policy": "STRICT_APPROVED_TOOLS_ONLY",
+  "vendor_dir": "./Tools/vendor",
+  "requirements_file": "./Tools/requirements.txt",
+  "hitl_required_for_new_tools": true,
+  "approved_tools": [
+    {
+      "tool_id": "intake_reconcile",
+      "entry_point": "./Tools/intake_reconcile.py",
+      "workflow_steps": ["Step 1"],
+      "purpose": "Read-only intake of <projects_source_code_root_dir>/ProjectInfoMap.xlsx and reconciliation against project sub-folders.",
+      "dependencies": ["openpyxl"]
+    },
+    {
+      "tool_id": "static_scanner",
+      "entry_point": "./Tools/static_scanner.py",
+      "workflow_steps": ["Step 2"],
+      "purpose": "Full recursive guardrail-compliant static inventory, OWASP Agentic Top 10 (ASI01-ASI10) signal scan, redacted secret hygiene check, and Guardrail-1 text-only PDF/DOCX/PPTX extraction.",
+      "dependencies": ["pypdf", "python-docx", "python-pptx"]
+    },
+    {
+      "tool_id": "excel_persister",
+      "entry_point": "./Tools/excel_persister.py",
+      "workflow_steps": ["Step 3", "Step 4"],
+      "purpose": "Atomic openpyxl creation, per-project upsert, evals flushing, Run Summary finalization, and OOXML integrity verification for both Excel reports.",
+      "dependencies": ["openpyxl"]
+    },
+    {
+      "tool_id": "mongo_persister",
+      "entry_point": "./Tools/mongo_persister.py",
+      "workflow_steps": ["Step 1", "Step 3", "Step 4"],
+      "purpose": "MongoDB connectivity ping, JSON Schema validation, and incremental run persistence to ProjectScanAssessmentReportCol and AssessmentAgentEvalsMetricsCol.",
+      "dependencies": ["pymongo", "jsonschema", "python-dotenv"]
+    }
+  ]
+}

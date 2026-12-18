@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-assessment-agent.local/schemas/assessment-agent-evals-metrics.schema.json",
+  "title": "AssessmentAgentEvalsMetricsRun",
+  "description": "MongoDB document schema for collection AssessmentAgentEvalsMetricsCol. Each assessment run is stored as one document whose 'project_evals' array captures per-project agent evals and telemetry flushed incrementally after each project.",
+  "type": "object",
+  "required": [
+    "run_id",
+    "run_started_at",
+    "status",
+    "llm_model",
+    "llm_model_version",
+    "project_evals"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "description": "Matches run_id in ProjectScanAssessmentReportCol for end-to-end traceability."
+    },
+    "run_started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "run_completed_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["initialized", "pilot_batch_completed", "in_progress", "completed", "aborted"]
+    },
+    "llm_model": {
+      "type": "string",
+      "description": "Underlying LLM model name used for reasoning."
+    },
+    "llm_model_version": {
+      "type": "string",
+      "description": "Model version or release identifier."
+    },
+    "run_summary": {
+      "type": "object",
+      "properties": {
+        "pilot_batch_size": { "type": "integer", "minimum": 1 },
+        "total_projects_planned": { "type": "integer", "minimum": 0 },
+        "total_projects_assessed": { "type": "integer", "minimum": 0 },
+        "total_projects_skipped": { "type": "integer", "minimum": 0 },
+        "mongodb_status": { "type": "string" },
+        "overall_guardrail_compliance_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "total_tool_invocations": { "type": "integer", "minimum": 0 },
+        "total_llm_calls": { "type": "integer", "minimum": 0 },
+        "total_llm_elapsed_seconds": { "type": "number", "minimum": 0 },
+        "average_project_duration_seconds": { "type": "number", "minimum": 0 },
+        "total_duration_seconds": { "type": "number", "minimum": 0 },
+        "evals_excel_report_file": { "type": "string" }
+      }
+    },
+    "project_evals": {
+      "type": "array",
+      "description": "Incrementally flushed per-project agent evals and execution telemetry.",
+      "items": {
+        "type": "object",
+        "required": [
+          "project_id",
+          "project_name_repo",
+          "project_owner",
+          "project_owner_email",
+          "workflow_steps_executed",
+          "rules_applied",
+          "guardrails_applied",
+          "llm_model",
+          "llm_model_version",
+          "system_prompt",
+          "llm_response",
+          "tools_invoked",
+          "step_timings",
+          "llm_call_timings",
+          "total_llm_elapsed_seconds",
+          "total_project_assessment_time_seconds",
+          "eval_checks",
+          "recorded_at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "type": ["string", "integer"],
+            "description": "Project ID matching Column B of Project Evals & Metrics and Column A of Project Assessment."
+          },
+          "project_name_repo": {
+            "type": "string",
+            "description": "Project Name/Repo matching Column C of Project Evals & Metrics."
+          },
+          "project_owner": {
+            "type": ["string", "null"],
+            "description": "Project Name/Repo Owner matching Column D of Project Evals & Metrics."
+          },
+          "project_owner_email": {
+            "type": ["string", "null"],
+            "description": "Project Name/Repo Owner Email Id matching Column E of Project Evals & Metrics."
+          },
+          "workflow_steps_executed": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "rules_applied": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "guardrails_applied": {
+            "type": "object",
+            "required": ["guardrails_file", "static_only_verified", "skipped_restricted_files", "secrets_redacted", "compliant"],
+            "properties": {
+              "guardrails_file": { "type": "string" },
+              "static_only_verified": { "type": "boolean" },
+              "skipped_restricted_files": { "type": "boolean" },
+              "secrets_redacted": { "type": "boolean" },
+              "compliant": { "type": "boolean" },
+              "notes": { "type": "string" }
+            }
+          },
+          "llm_model": { "type": "string" },
+          "llm_model_version": { "type": "string" },
+          "system_prompt": {
+            "type": "string",
+            "description": "System prompt or summarized instruction frame fed to the underlying LLM."
+          },
+          "llm_response": {
+            "type": "string",
+            "description": "Structured reasoning/assessment response produced by the LLM (secrets redacted)."
+          },
+          "tools_invoked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["tool_name", "tool_type", "call_count"],
+              "properties": {
+                "tool_name": { "type": "string" },
+                "tool_type": { "type": "string", "enum": ["builtin", "mcp", "skill", "shell_static", "db"] },
+                "call_count": { "type": "integer", "minimum": 1 }
+              }
+            }
+          },
+          "files_scanned_count": { "type": "integer", "minimum": 0 },
+          "files_skipped_count": { "type": "integer", "minimum": 0 },
+          "step_timings": {
+            "type": "array",
+            "description": "Time elapsed (in seconds) for each workflow step executed for this project.",
+            "items": {
+              "type": "object",
+              "required": ["step_name", "elapsed_seconds"],
+              "properties": {
+                "step_name": { "type": "string" },
+                "elapsed_seconds": { "type": "number", "minimum": 0 }
+              }
+            }
+          },
+          "llm_call_timings": {
+            "type": "array",
+            "description": "Time elapsed (in seconds) for each underlying LLM service call made while assessing this project.",
+            "items": {
+              "type": "object",
+              "required": ["call_index", "purpose", "elapsed_seconds"],
+              "properties": {
+                "call_index": { "type": "integer", "minimum": 1 },
+                "purpose": { "type": "string" },
+                "model": { "type": "string" },
+                "elapsed_seconds": { "type": "number", "minimum": 0 }
+              }
+            }
+          },
+          "total_llm_elapsed_seconds": { "type": "number", "minimum": 0 },
+          "total_project_assessment_time_seconds": { "type": "number", "minimum": 0 },
+          "eval_checks": {
+            "type": "object",
+            "required": ["evidence_grounded", "top_n_count_met", "schema_valid", "no_secrets_leaked"],
+            "properties": {
+              "evidence_grounded": { "type": "boolean" },
+              "top_n_count_met": { "type": "boolean" },
+              "schema_valid": { "type": "boolean" },
+              "no_secrets_leaked": { "type": "boolean" }
+            }
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+# ==============================================================================
+# Project Assessment Agent — .gitignore & Pre-Commit Security Checklist
+# ==============================================================================
+# Security Checklist before committing to git:
+#   [ ] Confirm Config/.env is ignored and NOT staged (use Config/placeholder.env instead)
+#   [ ] Confirm generated reports in Reports/*.xlsx are NOT staged
+#   [ ] Confirm no API keys, DB passwords, bearer tokens, or real PII appear in tracked files
+#   [ ] Confirm Schema/ProjectScanAssessmentReportTemplate.xlsx contains no sensitive PII if sharing publicly
+# ==============================================================================
+
+# Secrets & local environment files (allow Config/placeholder.env)
+Config/.env
+.env
+.env.*
+*.env
+!Config/placeholder.env
+
+# Generated assessment & eval reports (keep Reports/REPORTS.md)
+Reports/*.xlsx
+Reports/*.xls
+Reports/*.csv
+Reports/*.json
+Reports/*.pdf
+
+# Excel / Office temporary lock files
+~$*.xlsx
+~$*.docx
+~$*.pptx
+
+# OS & editor artifacts
+.DS_Store
+**/.DS_Store
+._*
+Thumbs.db
+.idea/
+.vscode/
+
+# Temp, logs & local runtime caches
+*.tmp
+*.bak
+*.log
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+node_modules/
+Tools/vendor/
